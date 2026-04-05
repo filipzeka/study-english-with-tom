@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meet Tom!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(160deg, #e0f2fe 0%, #fff9f0 60%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 0 60px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      width: 100%;
+      text-align: center;
+      padding: 36px 20px 20px;
+    }
+    header h1 {
+      font-size: clamp(32px, 7vw, 58px);
+      font-weight: 900;
+      color: #1e40af;
+      margin-bottom: 6px;
+    }
+    header p {
+      font-size: clamp(16px, 3.5vw, 22px);
+      color: #3b82f6;
+      font-weight: 700;
+    }
+
+    /* ── TOM PORTRAIT ── */
+    .tom-portrait {
+      margin: 10px auto 30px;
+      width: clamp(100px, 22vw, 160px);
+      height: clamp(100px, 22vw, 160px);
+      border-radius: 50%;
+      border: 6px solid #bfdbfe;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(59,130,246,0.15);
+      background: #dbeafe;
+    }
+    .tom-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ── PHRASES LIST ── */
+    .phrases {
+      width: 100%;
+      max-width: 560px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ── PHRASE CARD ── */
+    .card {
+      background: white;
+      border-radius: 28px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      border: 3px solid #e0f2fe;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: slideIn 0.45s ease forwards;
+    }
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.25s; }
+    .card:nth-child(3) { animation-delay: 0.4s; }
+    .card:nth-child(4) { animation-delay: 0.55s; }
+
+    .card.speaking {
+      border-color: #60a5fa;
+      box-shadow: 0 4px 28px rgba(96,165,250,0.25);
+    }
+
+    /* ── PLAY BUTTON ── */
+    .play-btn {
+      flex-shrink: 0;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      box-shadow: 0 4px 0 #1d4ed8;
+      transition: transform 0.15s, box-shadow 0.15s;
+      color: white;
+    }
+    .play-btn:hover { transform: scale(1.1); }
+    .play-btn:active { transform: scale(0.94); box-shadow: 0 1px 0 #1d4ed8; }
+    .play-btn.playing {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      box-shadow: 0 4px 0 #065f46;
+      animation: pulse 0.6s ease infinite alternate;
+    }
+
+    /* ── PHRASE TEXT ── */
+    .phrase-text {
+      flex: 1;
+    }
+    .phrase-text .english {
+      font-size: clamp(18px, 4.5vw, 26px);
+      font-weight: 900;
+      color: #1e3a8a;
+      line-height: 1.2;
+    }
+    .phrase-text .hint {
+      font-size: clamp(12px, 2.5vw, 15px);
+      color: #93c5fd;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    /* ── WAVE ANIMATION (speaking indicator) ── */
+    .wave {
+      display: none;
+      align-items: flex-end;
+      gap: 3px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .wave.active { display: flex; }
+    .wave span {
+      display: block;
+      width: 5px;
+      border-radius: 3px;
+      background: #60a5fa;
+      animation: wave 0.7s ease infinite alternate;
+    }
+    .wave span:nth-child(1) { height: 10px; animation-delay: 0s; }
+    .wave span:nth-child(2) { height: 22px; animation-delay: 0.1s; }
+    .wave span:nth-child(3) { height: 16px; animation-delay: 0.2s; }
+    .wave span:nth-child(4) { height: 26px; animation-delay: 0.05s; }
+    .wave span:nth-child(5) { height: 12px; animation-delay: 0.15s; }
+
+    /* ── START BUTTON ── */
+    .start-wrap {
+      margin-top: 36px;
+      text-align: center;
+      opacity: 0;
+      animation: slideIn 0.45s ease 0.75s forwards;
+    }
+    .start-btn {
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(20px, 4vw, 28px);
+      font-weight: 900;
+      background: #fde047;
+      color: #854d0e;
+      border: none;
+      border-radius: 50px;
+      padding: 18px 52px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #ca8a04;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .start-btn:hover { transform: scale(1.06) translateY(-2px); }
+    .start-btn:active { transform: scale(0.97) translateY(4px); box-shadow: 0 2px 0 #ca8a04; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes slideIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to   { transform: scale(1.08); }
+    }
+    @keyframes wave {
+      from { transform: scaleY(0.4); }
+      to   { transform: scaleY(1); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>👋 Meet Tom!</h1>
+  <p>Tap each phrase to hear it</p>
+</header>
+
+<div class="tom-portrait">
+  <img src="tom.png" alt="Tom">
+</div>
+
+<div class="phrases">
+
+  <div class="card" id="card-0">
+    <button class="play-btn" onclick="speak(0)" id="btn-0">🔊</button>
+    <div class="phrase-text">
+      <div class="english">Hi!</div>
+      <div class="hint">Say hello 👋</div>
+    </div>
+    <div class="wave" id="wave-0">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="card" id="card-1">
+    <button class="play-btn" onclick="speak(1)" id="btn-1">🔊</button>
+    <div class="phrase-text">
+      <div class="english">My name is Tom.</div>
+      <div class="hint">Introduce yourself 😊</div>
+    </div>
+    <div class="wave" id="wave-1">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="card" id="card-2">
+    <button class="play-btn" onclick="speak(2)" id="btn-2">🔊</button>
+    <div class="phrase-text">
+      <div class="english">Nice to meet you!</div>
+      <div class="hint">Be friendly 🤝</div>
+    </div>
+    <div class="wave" id="wave-2">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="card" id="card-3">
+    <button class="play-btn" onclick="speak(3)" id="btn-3">🔊</button>
+    <div class="phrase-text">
+      <div class="english">What's your name?</div>
+      <div class="hint">Ask a friend 🙂</div>
+    </div>
+    <div class="wave" id="wave-3">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+</div>
+
+<div class="start-wrap">
+  <button class="start-btn" onclick="startGame()">▶ Start the Game!</button>
+</div>
+
+<script>
+  const phrases = [
+    "Hi!",
+    "My name is Tom.",
+    "Nice to meet you!",
+    "What's your name?"
+  ];
+
+  let currentUtterance = null;
+  let currentIndex = null;
+
+  function speak(index) {
+    // Stop any current speech
+    window.speechSynthesis.cancel();
+    resetAll();
+
+    const card = document.getElementById("card-" + index);
+    const btn  = document.getElementById("btn-" + index);
+    const wave = document.getElementById("wave-" + index);
+
+    card.classList.add("speaking");
+    btn.classList.add("playing");
+    btn.textContent = "🔊";
+    wave.classList.add("active");
+    currentIndex = index;
+
+    const utter = new SpeechSynthesisUtterance(phrases[index]);
+    utter.lang = "en-US";
+    utter.rate = 0.85;
+    utter.pitch = 1.1;
+
+    // Pick a nice voice if available
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = voices.find(v =>
+      v.lang.startsWith("en") && (v.name.includes("Samantha") || v.name.includes("Google US") || v.name.includes("Karen"))
+    ) || voices.find(v => v.lang.startsWith("en"));
+    if (preferred) utter.voice = preferred;
+
+    utter.onend = () => resetCard(index);
+    utter.onerror = () => resetCard(index);
+
+    currentUtterance = utter;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function resetCard(index) {
+    document.getElementById("card-" + index).classList.remove("speaking");
+    document.getElementById("btn-" + index).classList.remove("playing");
+    document.getElementById("btn-" + index).textContent = "🔊";
+    document.getElementById("wave-" + index).classList.remove("active");
+  }
+
+  function resetAll() {
+    for (let i = 0; i < phrases.length; i++) resetCard(i);
+  }
+
+  function startGame() {
+    window.speechSynthesis.cancel();
+    window.location.href = "game.html";
+  }
+
+  // Preload voices (some browsers need this)
+  window.speechSynthesis.onvoiceschanged = () => {};
+</script>
+
+</body>
+</html>
